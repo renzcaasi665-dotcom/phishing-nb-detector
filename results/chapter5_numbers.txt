@@ -1,0 +1,65 @@
+== ENVIRONMENT (Table 5.2) ==
+Operating system: Windows 11 (10.0.26300)
+Processor: AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD, 16 logical processors
+Memory (RAM): 15.2 GB
+Python 3.13.7 | scikit-learn 1.9.1 | pandas 3.0.0 | NumPy 2.4.2
+
+== DATA PREPARATION (Tables 3.2 and 5.3), dedup mode: normalized ==
+Original labels: ham=4844, smishing=638, spam=489, total=5971
+Binary subset: 5482 (Phishing 638, Legitimate 4844)
+After duplicates removed: 5396 (Phishing 562 = 10.4%, Legitimate 4834)
+Duplicates removed: Phishing 76, Legitimate 10
+Training set: 4316 (Phishing 450, Legitimate 3866)
+Test set: 1080 (Phishing 112, Legitimate 968)
+
+== BEST SETTINGS AND CROSS-VALIDATION (Table 5.4, 5.5) ==
+Bag-of-Words: CV F1 = 0.9672; {'nb__alpha': 1.0, 'vec__min_df': 1, 'vec__ngram_range': (1, 2)}
+TF-IDF: CV F1 = 0.9706; {'nb__alpha': 0.1, 'vec__min_df': 1, 'vec__ngram_range': (1, 2)}
+Selected (higher CV F1): TF-IDF
+
+== TEST-SET RESULTS, Phishing class (Table 5.5) ==
+Bag-of-Words: CV F1 0.9672 | accuracy 0.9944 | precision 0.9818 | recall 0.9643 | F1 0.9730 | TN 966 FP 2 FN 4 TP 108 | errors 6
+TF-IDF: CV F1 0.9706 | accuracy 0.9926 | precision 0.9727 | recall 0.9554 | F1 0.9640 | TN 965 FP 3 FN 5 TP 107 | errors 8
+
+== PER-CLASS RESULTS, TF-IDF (Table 5.6) ==
+Phishing:   precision 0.9727 recall 0.9554 F1 0.9640 messages 112
+Legitimate: precision 0.9948 recall 0.9969 F1 0.9959 messages 968
+Overall accuracy 0.9926 (1072 of 1080 correct)
+Legitimate test messages: 965 correct, 3 false positives (0.3%)
+Phishing test messages: 107 detected, 5 missed (4.5%)
+Always-Legitimate baseline accuracy: 0.8963 (968 of 1080)
+CV F1 vs test F1 gap: 0.7 points
+One phishing message changes recall by 0.9 percentage points
+
+== 95% WILSON INTERVALS (Section 5.4.1) ==
+Bag-of-Words: recall 0.912 to 0.986; precision 0.936 to 0.995
+TF-IDF: recall 0.900 to 0.981; precision 0.923 to 0.991
+
+== TRAINING TIME (Table 5.7), mean of 5 runs ==
+25% | 1079 messages | mean 22.8 ms | SD 5.3 ms | 21.1 us per message
+50% | 2158 messages | mean 35.3 ms | SD 2.1 ms | 16.4 us per message
+75% | 3237 messages | mean 55.0 ms | SD 4.3 ms | 17.0 us per message
+100% | 4316 messages | mean 74.3 ms | SD 7.2 ms | 17.2 us per message
+
+== PREDICTION TIME, MODEL SIZE AND MEMORY (Table 5.8) ==
+All 1080 test messages in one call: 11.3 ms (0.010 ms per message)
+Single message, 50 shortest (average 16 characters): 0.50 ms
+Single message, 50 longest (average 263 characters): 0.53 ms
+Vocabulary size: 27986 terms
+Saved model file: 1533 KB
+Peak Python-allocated memory while training on 4316 messages: 6.9 MB
+
+== MISCLASSIFIED TEST MESSAGES (Table 5.9): 8 -> results/misclassified.csv ==
+(mask phone numbers, links and email addresses before putting them in the report)
+1. Phishing -> Legitimate (82.8%): Text & meet someone sexy today. U can find a date or even flirt its up to U. Join 4 just 10p. REPLY with NAME & AGE eg Sam 25. 18 -msg recd@thirtyeigh
+2. Legitimate -> Phishing (52.8%): After completed degree. There is no use in joining finance.
+3. Phishing -> Legitimate (71.5%): Are you unique enough? Find out from 30th August. www.areyouunique.co.uk
+4. Phishing -> Legitimate (93.9%): 	Dont forget you can place as many FREE Requests with 1stchoice.co.uk as you wish. For more Information call 08707808226.
+5. Phishing -> Legitimate (96.1%): 	Dorothy@kiefer.com (Bank of Granite issues Strong-Buy) EXPLOSIVE PICK FOR OUR MEMBERS *****UP OVER 300% *********** Nasdaq Symbol CDGT That is a $5.0
+6. Legitimate -> Phishing (68.8%): We have all rounder:)so not required:)
+7. Legitimate -> Phishing (57.5%): 70 mins but i had to stop somewhere first.
+8. Phishing -> Legitimate (67.5%): Your iPhone ID is due to expire today, Please tap https://is.gd/AppVerify to update and prevent loss of services and Apps.
+
+== TOP TERMS (Section 5.4.4) ==
+Phishing: claim, prize, numtoken prize, phonetoken, guaranteed, numtoken cash, awarded, won numtoken, phonetoken numtoken, paytm, ppm, code numtoken
+Legitimate: come, gt, lt, got, lt gt, lor, later, da, ok, oh, night, ll

@@ -22,7 +22,7 @@ GRID = {
 }
 
 
-def load_data(path: Path) -> pd.DataFrame:
+def load_data(path: Path, dedup: str = "normalized") -> pd.DataFrame:
     try:
         df = pd.read_csv(path, encoding="utf-8")
     except UnicodeDecodeError:
@@ -36,12 +36,16 @@ def load_data(path: Path) -> pd.DataFrame:
 
     df = df.dropna(subset=["TEXT"])
     df = df[df["TEXT"].astype(str).str.strip() != ""]
-    before = len(df)
-    df = df.drop_duplicates(subset="TEXT")
-    print(f"Removed {before - len(df)} exact duplicates -> {len(df)} messages")
-
     df = df.copy()
     df["y"] = (df["LABEL"] == "smishing").astype(int)          # Phishing = 1
+    before = len(df)
+    if dedup == "raw":                       # exact same raw text
+        df = df.drop_duplicates(subset="TEXT").copy()
+    else:                                    # same text ignoring case and extra spaces
+        norm = df["TEXT"].astype(str).str.lower().str.split().str.join(" ")
+        df = df[~norm.duplicated()].copy()
+    print(f"Removed {before - len(df)} duplicates ({dedup}) -> {len(df)} messages")
+
     df["clean"] = df["TEXT"].astype(str).map(clean_text)
     print(f"Phishing: {int(df['y'].sum())} ({df['y'].mean():.1%}), "
           f"Legitimate: {int((df['y'] == 0).sum())}")
@@ -66,13 +70,15 @@ def top_terms(model, k=20) -> pd.DataFrame:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=str(ROOT / "data" / "Dataset_5971.csv"))
+    ap.add_argument("--dedup", choices=["raw", "normalized"], default="normalized",
+                    help="raw = exact same text; normalized = same text ignoring case and spacing")
     args = ap.parse_args()
     data_path = Path(args.data)
     if not data_path.exists():
         raise SystemExit(f"Dataset not found: {data_path}\nSee data/README.md for download instructions.")
 
     (ROOT / "results").mkdir(exist_ok=True)
-    df = load_data(data_path)
+    df = load_data(data_path, args.dedup)
     X_train, X_test, y_train, y_test = train_test_split(
         df["clean"], df["y"], test_size=0.2, stratify=df["y"], random_state=SEED)
     print(f"Train: {len(X_train)}  Test: {len(X_test)}")
